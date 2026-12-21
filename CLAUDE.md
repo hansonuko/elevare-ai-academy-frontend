@@ -16,8 +16,9 @@ Next.js (App Router) + TypeScript dashboard & marketing site. Read the project r
 - **Motion:** Framer Motion. Reuse the three signature patterns from `design/tokens.md`
   (count-up stats, stagger-in lists, page transitions) rather than inventing new motion
   languages per screen. Every animation must respect `prefers-reduced-motion`.
-- **Theme:** `next-themes`, `data-theme="dark"` attribute strategy to match `tokens.css`.
-  Default to system preference; manual toggle persisted.
+- **Theme:** `next-themes` with its default `attribute="class"` strategy (`.dark` on
+  `<html>`), matching both `tokens.css` and shadcn/ui's generated `dark:` variants. Default
+  to system preference; manual toggle persisted.
 - **Data fetching:** TanStack Query for all server data; Zustand only for ephemeral client
   UI state (modal open/closed, wizard step) — never for server data or money values.
 - **Forms:** React Hook Form + Zod. Zod schemas for anything that also validates

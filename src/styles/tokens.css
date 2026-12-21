@@ -1,0 +1,125 @@
+/*
+  Elevare AI Academy — Design Tokens ("Deep Reflective Maroon")
+  Canonical source: ../../../design/tokens.css (root docs/design folder).
+  Keep this file in sync with that one — this copy additionally maps our semantic
+  tokens onto shadcn/ui's expected variable names (--background, --primary, --card, etc.)
+  so every shadcn component inherits the brand automatically, with zero per-component work.
+
+  Dark mode = .dark class on <html>, set by next-themes (attribute="class", its default).
+*/
+
+@theme {
+  /* Raw brand scale — generates utilities like bg-maroon-500, text-gold-300, etc. */
+  --color-maroon-50: #FBEEF0;
+  --color-maroon-100: #F2D4D9;
+  --color-maroon-200: #E0A0AC;
+  --color-maroon-300: #C65F6F;
+  --color-maroon-400: #A8384C;
+  --color-maroon-500: #8A1F34;
+  --color-maroon-600: #72172A;
+  --color-maroon-700: #52101E;
+  --color-maroon-800: #3D0A16;
+  --color-maroon-900: #2B070F;
+  --color-maroon-950: #1A0509;
+
+  --color-gold-300: #E8CC73;
+  --color-gold-500: #C9A227;
+  --color-gold-700: #8C6E16;
+
+  --shadow-glow-maroon: 0 8px 30px -8px rgba(138, 31, 52, 0.35);
+  --shadow-glow-gold: 0 6px 24px -6px rgba(201, 162, 39, 0.35);
+
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  /* Light mode — mapped onto shadcn's semantic variable names */
+  --background: #FBF8F6;
+  --foreground: #1C1718;
+  --card: #FFFFFF;
+  --card-foreground: #1C1718;
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1718;
+  --primary: #8A1F34;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1EBE9;
+  --secondary-foreground: #1C1718;
+  --muted: #F1EBE9;
+  --muted-foreground: #8A8180;
+  --accent: #F2D4D9;
+  --accent-foreground: #52101E;
+  --destructive: #C23B3B;
+  --border: #D8CFCD;
+  --input: #D8CFCD;
+  --ring: #A8384C;
+  --radius: 0.625rem;
+
+  --chart-1: #C9A227;
+  --chart-2: #A8384C;
+  --chart-3: #72172A;
+  --chart-4: #3D0A16;
+  --chart-5: #8A8180;
+
+  --sidebar: #F1EBE9;
+  --sidebar-foreground: #1C1718;
+  --sidebar-primary: #8A1F34;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F2D4D9;
+  --sidebar-accent-foreground: #52101E;
+  --sidebar-border: #D8CFCD;
+  --sidebar-ring: #A8384C;
+
+  /* Brand-specific extras not in shadcn's default set */
+  --accent-gold: #C9A227;
+  --accent-gold-text: #8C6E16;
+  --state-success: #2E9E5B;
+  --state-warning: #D08A2E;
+  --state-info: #3B7FC2;
+}
+
+.dark {
+  --background: #1A0509;
+  --foreground: #F2EDEE;
+  --card: #2B070F;
+  --card-foreground: #F2EDEE;
+  --popover: #2B070F;
+  --popover-foreground: #F2EDEE;
+  --primary: #A8384C;
+  --primary-foreground: #FFFFFF;
+  --secondary: #3D0A16;
+  --secondary-foreground: #F2EDEE;
+  --muted: #3D0A16;
+  --muted-foreground: #A68A8E;
+  --accent: #52101E;
+  --accent-foreground: #F2EDEE;
+  --destructive: #C23B3B;
+  --border: #52101E;
+  --input: #52101E;
+  --ring: #C65F6F;
+
+  --chart-1: #E8CC73;
+  --chart-2: #C65F6F;
+  --chart-3: #A8384C;
+  --chart-4: #72172A;
+  --chart-5: #A68A8E;
+
+  --sidebar: #2B070F;
+  --sidebar-foreground: #F2EDEE;
+  --sidebar-primary: #A8384C;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #52101E;
+  --sidebar-accent-foreground: #F2EDEE;
+  --sidebar-border: #52101E;
+  --sidebar-ring: #C65F6F;
+
+  --accent-gold: #E8CC73;
+  --accent-gold-text: #E8CC73;
+  --shadow-glow-maroon: 0 8px 32px -6px rgba(168, 56, 76, 0.45);
+  --shadow-glow-gold: 0 6px 26px -4px rgba(232, 204, 115, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-luxury: linear;
+  }
+}
