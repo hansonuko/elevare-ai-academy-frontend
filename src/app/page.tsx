@@ -14,6 +14,9 @@ export default function Home() {
         </span>
         <div className="flex items-center gap-3">
           <Button variant="ghost" asChild>
+            <Link href="/courses">Courses</Link>
+          </Button>
+          <Button variant="ghost" asChild>
             <Link href="/login">Log in</Link>
           </Button>
           <ThemeToggle />
