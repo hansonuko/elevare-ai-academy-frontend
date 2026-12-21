@@ -1,6 +1,7 @@
 "use client";
 
-import { BadgeCheck, XCircle } from "lucide-react";
+import { BadgeCheck, Download, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useVerifyCertificate } from "@/features/courses/hooks";
 
@@ -27,6 +28,14 @@ export function VerifyResult({ code }: { code: string }) {
               <p className="text-xs text-muted-foreground">
                 Issued {new Date(data.issuedAt).toLocaleDateString()}
               </p>
+            )}
+            {data?.pdfUrl && (
+              <Button size="sm" variant="outline" asChild className="mt-1">
+                <a href={data.pdfUrl} target="_blank" rel="noopener noreferrer">
+                  <Download className="size-4" />
+                  Download PDF
+                </a>
+              </Button>
             )}
           </>
         ) : (

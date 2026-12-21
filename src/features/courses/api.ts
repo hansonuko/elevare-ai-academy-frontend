@@ -24,7 +24,10 @@ export function updateLessonProgress(
 }
 
 export function verifyCertificate(code: string) {
-  return apiFetch<{ valid: boolean; courseTitle?: string | null; issuedAt?: string }>(
-    `/certificates/verify/${code}`,
-  );
+  return apiFetch<{
+    valid: boolean;
+    courseTitle?: string | null;
+    issuedAt?: string;
+    pdfUrl?: string | null;
+  }>(`/certificates/verify/${code}`);
 }
