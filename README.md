@@ -3,50 +3,59 @@
 Next.js dashboard + marketing site for Elevare AI Academy: AI web/app development training
 with a referral-driven growth loop and team collaboration rooms.
 
-**Status:** scaffold stage — no app code yet, pending founder review of the overall plan in
-the sibling `docs/` and `design/` folders at the project root.
+**Status:** Phase 1 (foundations) done — app shell, design system, and auth UI are in
+place and build/lint/typecheck/test green. Not yet connected to a real Supabase project
+(see `../docs/08-session-handoff.md` for full current status).
 
 ## Stack
-- Next.js 15 (App Router) + TypeScript
-- Tailwind CSS v4, themed from `../design/tokens.css`
-- shadcn/ui (restyled, not used as-is) for base components
-- Framer Motion for motion/animation
-- TanStack Query (server state) + Zustand (light client state)
+- Next.js 16 (App Router) + TypeScript, Turbopack
+- Tailwind CSS v4, themed from `src/styles/tokens.css` (mirrors `../design/tokens.css`,
+  mapped onto shadcn/ui's variable names — dark mode is the `.dark` class)
+- shadcn/ui (copied into `src/components/ui`, restyled — not used as a black-box dependency)
+- Framer Motion for motion/animation, `MotionConfig reducedMotion="user"` applied globally
+- TanStack Query (server state) + Zustand (reserved for ephemeral client UI state — not
+  used yet, nothing needs it until a later phase)
 - React Hook Form + Zod for forms/validation
 - next-themes for light/dark mode
-- Supabase JS client (Auth + Realtime + Storage) for direct browser use where appropriate
-- Deployed on **Cloudflare Pages** via `@cloudflare/next-on-pages`
+- Supabase (`@supabase/ssr` + `@supabase/supabase-js`) for Auth, browser + server clients
+- Vitest for unit tests
 
-## Getting started (once scaffolded in Phase 1)
+## Getting started
 ```bash
 pnpm install
 cp .env.example .env.local   # fill in values — never commit .env.local
 pnpm dev
 ```
+Pages render and the design system is fully visible without any env vars set; auth
+flows (login/signup/dashboard) need a real Supabase project to actually function.
 
-## Scripts (planned)
+## Scripts
 - `pnpm dev` — local dev server
 - `pnpm build` — production build
 - `pnpm lint` — ESLint
-- `pnpm typecheck` — tsc --noEmit
-- `pnpm test` — Vitest (unit) / Playwright (e2e)
-- `pnpm deploy` — build + deploy to Cloudflare Pages
+- `pnpm typecheck` — `next typegen && tsc --noEmit`
+- `pnpm test` — Vitest
+- `pnpm deploy` — not wired yet (no live Cloudflare Pages project)
 
-## Folder structure (planned)
+## Folder structure
 ```
 src/
-├── app/                 Route groups: (marketing), (dashboard), (admin), api/ (route handlers if needed)
-├── components/          Shared UI components (shadcn-derived)
-├── features/            Feature-sliced modules (referrals, wallet, rooms, courses)
-├── lib/                 API client, Supabase client, utils
-├── hooks/
-└── styles/
-    └── tokens.css       Symlinked/copied from ../design/tokens.css — do not fork it
+├── app/
+│   ├── (marketing)/page.tsx     Home page — hero, stat-tile demo, theme toggle
+│   ├── (auth)/login, signup     Auth forms (RHF + Zod), referral-code banner on signup
+│   ├── (dashboard)/             Guarded layout + placeholder dashboard page
+│   └── auth/callback/           Supabase email-verification/magic-link callback route
+├── components/                  Shared UI (ui/ = shadcn-derived; motion patterns; providers)
+├── features/auth/               Zod schemas + tests (business logic that isn't UI)
+├── lib/supabase/                Browser + server Supabase clients
+├── proxy.ts                     Next 16's renamed middleware — referral cookie capture +
+│                                 session refresh (guarded against missing Supabase env)
+└── styles/tokens.css            Design tokens — keep in sync with ../design/tokens.css
 ```
 
 ## Related docs
-See the project root `../docs/` for the full blueprint, architecture, build phases, and
-security/compliance notes, and `../design/tokens.md` for the full design system rationale.
+See the project root `../docs/` — especially `08-session-handoff.md` for current status
+and `07-engineering-workflow.md` for the branching/CI model this repo follows.
 
 ## License
 Proprietary — see `LICENSE`.
