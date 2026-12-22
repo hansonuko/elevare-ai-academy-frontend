@@ -28,6 +28,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           Elevare <span className="text-primary">Admin</span>
         </Link>
         <div className="flex items-center gap-3">
+          <Link href="/admin/referrals" className="text-sm text-muted-foreground hover:text-foreground">
+            Referrals
+          </Link>
           <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
             Back to dashboard
           </Link>
