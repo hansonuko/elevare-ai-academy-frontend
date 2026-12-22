@@ -1,7 +1,8 @@
-import { Users, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { StatTile } from "@/components/stat-tile";
 import { createClient } from "@/lib/supabase/server";
 import { ContinueLearningBanner, CourseProgressStat } from "./continue-learning-card";
+import { DirectReferralsStat } from "./referral-stat";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -19,14 +20,13 @@ export default async function DashboardPage() {
           Welcome back, {firstName}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Course progress is live as of Phase 2. Referrals and wallet data land in Phases
-          3–4.
+          Course progress and referrals are live as of Phase 3. Wallet data lands in Phase 4.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <CourseProgressStat />
-        <StatTile label="Direct referrals" value={0} icon={<Users className="size-5" />} />
+        <DirectReferralsStat />
         <StatTile label="Wallet balance" value={0} prefix="₦" accent="gold" icon={<Wallet className="size-5" />} />
       </div>
 
