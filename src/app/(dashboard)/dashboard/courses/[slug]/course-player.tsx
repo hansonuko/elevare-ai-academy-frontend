@@ -221,7 +221,7 @@ export function CoursePlayer({ slug }: { slug: string }) {
         ))}
         {allLessons.length > 0 && completedIds.size === allLessons.length && (
           <p className="text-sm text-muted-foreground">
-            🎉 Course complete — your certificate was issued when you finished the last lesson.
+            🎉 Course complete. Your certificate was issued when you finished the last lesson.
           </p>
         )}
       </div>

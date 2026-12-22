@@ -30,8 +30,8 @@ export default function Home() {
               Learn. Invite. Earn. Build real projects with your team.
             </p>
             <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-              Train in AI web & app development —{" "}
-              <span className="text-primary">get paid for who you bring with you.</span>
+              Train in AI web & app development.{" "}
+              <span className="text-primary">Get paid for who you bring with you.</span>
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground text-balance">
               Every student gets a personal invite link. Every paid referral earns a

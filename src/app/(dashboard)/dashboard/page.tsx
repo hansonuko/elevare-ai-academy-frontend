@@ -19,7 +19,7 @@ export default async function DashboardPage() {
           Welcome back, {firstName}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Course progress is live as of Phase 2 — referrals and wallet data land in Phases
+          Course progress is live as of Phase 2. Referrals and wallet data land in Phases
           3–4.
         </p>
       </div>
