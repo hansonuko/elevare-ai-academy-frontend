@@ -30,14 +30,14 @@ function CopyLinkButton({ link }: { link: string }) {
   async function handleCopy() {
     await navigator.clipboard.writeText(buildShareText(link));
     setCopied(true);
-    toast.success("Message copied");
+    toast.success("Invite link copied");
     setTimeout(() => setCopied(false), 2000);
   }
 
   return (
     <Button variant="secondary" onClick={handleCopy} className="shrink-0">
       {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-      {copied ? "Copied" : "Copy message"}
+      {copied ? "Copied" : "Copy Invite link"}
     </Button>
   );
 }
