@@ -1,0 +1,22 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as api from "./api";
+
+export function useMyReferrals() {
+  return useQuery({ queryKey: ["referrals", "me"], queryFn: api.getMyReferrals });
+}
+
+export function useTeam() {
+  return useQuery({ queryKey: ["referrals", "team"], queryFn: api.getTeam });
+}
+
+export function useVerifyReferral() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.verifyReferral,
+    onSuccess: (result) => {
+      if (result.verified) {
+        queryClient.invalidateQueries({ queryKey: ["referrals"] });
+      }
+    },
+  });
+}
