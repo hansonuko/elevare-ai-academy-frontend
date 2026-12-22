@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Circle, PlayCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,67 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ProgressRing } from "@/components/progress-ring";
 import { cn } from "@/lib/utils";
+import {
+  getCloudinaryHlsUrl,
+  getCloudinaryPosterUrl,
+  getCloudinaryProgressiveUrl,
+} from "@/lib/cloudinary";
 import { useCourse, useCourseProgress, useUpdateLessonProgress } from "@/features/courses/hooks";
 import type { Lesson } from "@/features/courses/types";
+
+/**
+ * Adaptive-bitrate video playback via Cloudinary's `sp_auto` HLS streaming profile. Safari
+ * plays `.m3u8` natively; every other browser needs hls.js, loaded lazily (dynamic import)
+ * so it's only ever fetched when a video lesson is actually shown. Falls back to a plain
+ * progressive MP4 if neither path is available (very old browsers).
+ */
+function VideoPlayer({ cloudName, assetId, lessonId }: { cloudName: string; assetId: string; lessonId: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    let hls: import("hls.js").default | null = null;
+    let cancelled = false;
+    const hlsUrl = getCloudinaryHlsUrl(cloudName, assetId);
+
+    async function setup() {
+      if (!video) return;
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = hlsUrl;
+        return;
+      }
+
+      const { default: Hls } = await import("hls.js");
+      if (cancelled || !video) return;
+
+      if (Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(hlsUrl);
+        hls.attachMedia(video);
+      } else {
+        video.src = getCloudinaryProgressiveUrl(cloudName, assetId);
+      }
+    }
+    void setup();
+
+    return () => {
+      cancelled = true;
+      hls?.destroy();
+    };
+  }, [cloudName, assetId]);
+
+  return (
+    <video
+      key={lessonId}
+      ref={videoRef}
+      controls
+      poster={getCloudinaryPosterUrl(cloudName, assetId)}
+      className="w-full rounded-lg border border-border"
+    />
+  );
+}
 
 function LessonContent({
   lesson,
@@ -31,12 +90,7 @@ function LessonContent({
 
       {lesson.content_type === "video" &&
         (lesson.cloudinary_asset_id && cloudName ? (
-          <video
-            key={lesson.id}
-            controls
-            className="w-full rounded-lg border border-border"
-            src={`https://res.cloudinary.com/${cloudName}/video/upload/${lesson.cloudinary_asset_id}.mp4`}
-          />
+          <VideoPlayer cloudName={cloudName} assetId={lesson.cloudinary_asset_id} lessonId={lesson.id} />
         ) : (
           <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
             No video has been uploaded for this lesson yet.
