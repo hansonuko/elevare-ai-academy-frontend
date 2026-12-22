@@ -24,8 +24,21 @@ export function useCourseProgress(courseId: string | undefined) {
 export function useUpdateLessonProgress(courseId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ lessonId, completed, quizScore }: { lessonId: string; completed: boolean; quizScore?: number }) =>
-      api.updateLessonProgress(lessonId, { completed, quizScore }),
+    mutationFn: ({ lessonId, completed }: { lessonId: string; completed: boolean }) =>
+      api.updateLessonProgress(lessonId, { completed }),
+    onSuccess: () => {
+      if (courseId) {
+        queryClient.invalidateQueries({ queryKey: ["progress", courseId] });
+      }
+    },
+  });
+}
+
+export function useSubmitQuiz(courseId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ lessonId, answers }: { lessonId: string; answers: Parameters<typeof api.submitQuiz>[1] }) =>
+      api.submitQuiz(lessonId, answers),
     onSuccess: () => {
       if (courseId) {
         queryClient.invalidateQueries({ queryKey: ["progress", courseId] });

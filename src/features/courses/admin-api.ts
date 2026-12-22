@@ -1,7 +1,17 @@
 import { apiFetch } from "@/lib/api";
-import type { Course, ContentType, Module, Lesson, Track } from "./types";
+import type {
+  AdminLesson,
+  AdminQuizQuestion,
+  Course,
+  ContentType,
+  Lesson,
+  Module,
+  QuestionType,
+  Track,
+} from "./types";
 
-type AdminCourse = Course & { modules?: (Module & { lessons: Lesson[] })[] };
+type AdminModule = Omit<Module, "lessons"> & { lessons: AdminLesson[] };
+type AdminCourse = Course & { modules?: AdminModule[] };
 
 export function listAdminCourses() {
   return apiFetch<Course[]>("/admin/courses");
@@ -74,4 +84,26 @@ export function updateLesson(
 
 export function deleteLesson(id: string) {
   return apiFetch<void>(`/admin/lessons/${id}`, { method: "DELETE" });
+}
+
+export type QuestionInput =
+  | { questionType: Extract<QuestionType, "multiple_choice">; prompt: string; options: { text: string; isCorrect: boolean }[]; position?: number }
+  | { questionType: Extract<QuestionType, "short_answer">; prompt: string; correctAnswer: string; position?: number };
+
+export function createQuizQuestion(lessonId: string, input: QuestionInput) {
+  return apiFetch<AdminQuizQuestion>(`/admin/lessons/${lessonId}/questions`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateQuizQuestion(id: string, input: QuestionInput) {
+  return apiFetch<AdminQuizQuestion>(`/admin/questions/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteQuizQuestion(id: string) {
+  return apiFetch<void>(`/admin/questions/${id}`, { method: "DELETE" });
 }

@@ -100,3 +100,29 @@ export function useDeleteLesson(courseId: string) {
     onSuccess: () => invalidate(courseId),
   });
 }
+
+export function useCreateQuizQuestion(courseId: string) {
+  const invalidate = useInvalidateAdminCourses();
+  return useMutation({
+    mutationFn: ({ lessonId, input }: { lessonId: string; input: adminApi.QuestionInput }) =>
+      adminApi.createQuizQuestion(lessonId, input),
+    onSuccess: () => invalidate(courseId),
+  });
+}
+
+export function useUpdateQuizQuestion(courseId: string) {
+  const invalidate = useInvalidateAdminCourses();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: adminApi.QuestionInput }) =>
+      adminApi.updateQuizQuestion(id, input),
+    onSuccess: () => invalidate(courseId),
+  });
+}
+
+export function useDeleteQuizQuestion(courseId: string) {
+  const invalidate = useInvalidateAdminCourses();
+  return useMutation({
+    mutationFn: adminApi.deleteQuizQuestion,
+    onSuccess: () => invalidate(courseId),
+  });
+}
