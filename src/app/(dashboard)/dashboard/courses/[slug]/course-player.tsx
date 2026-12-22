@@ -13,8 +13,13 @@ import {
   getCloudinaryPosterUrl,
   getCloudinaryProgressiveUrl,
 } from "@/lib/cloudinary";
-import { useCourse, useCourseProgress, useUpdateLessonProgress } from "@/features/courses/hooks";
-import type { Lesson } from "@/features/courses/types";
+import {
+  useCourse,
+  useCourseProgress,
+  useSubmitQuiz,
+  useUpdateLessonProgress,
+} from "@/features/courses/hooks";
+import type { Lesson, QuizAnswerInput, QuizSubmitResult } from "@/features/courses/types";
 
 /**
  * Adaptive-bitrate video playback via Cloudinary's `sp_auto` HLS streaming profile. Safari
@@ -70,18 +75,147 @@ function VideoPlayer({ cloudName, assetId, lessonId }: { cloudName: string; asse
   );
 }
 
+function QuizBlock({
+  lesson,
+  courseId,
+  onCertificate,
+}: {
+  lesson: Lesson;
+  courseId: string | undefined;
+  onCertificate: (certificate: QuizSubmitResult["certificate"]) => void;
+}) {
+  const submitQuiz = useSubmitQuiz(courseId);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<QuizSubmitResult | null>(null);
+  const questions = (lesson.quiz_questions ?? []).slice().sort((a, b) => a.position - b.position);
+  const resultsByQuestionId = new Map((result?.results ?? []).map((r) => [r.questionId, r]));
+  const allAnswered = questions.length > 0 && questions.every((q) => Boolean(answers[q.id]?.trim()));
+
+  if (questions.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+        This quiz has no questions yet.
+      </p>
+    );
+  }
+
+  function handleSubmit() {
+    const payload: QuizAnswerInput[] = questions.map((question) => {
+      const value = answers[question.id] ?? "";
+      return question.question_type === "multiple_choice"
+        ? { questionId: question.id, optionId: value }
+        : { questionId: question.id, answerText: value };
+    });
+
+    submitQuiz.mutate(
+      { lessonId: lesson.id, answers: payload },
+      {
+        onSuccess: (data) => {
+          setResult(data);
+          if (data.certificate) {
+            onCertificate(data.certificate);
+          } else {
+            toast.success(`Quiz submitted — scored ${data.progress.quiz_score ?? 0}%`);
+          }
+        },
+        onError: (err) => toast.error(err.message),
+      },
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {questions.map((question, index) => {
+        const questionResult = resultsByQuestionId.get(question.id);
+        return (
+          <div key={question.id} className="space-y-2 rounded-lg border border-border p-4">
+            <p className="text-sm font-medium">
+              {index + 1}. {question.prompt}
+            </p>
+            {question.question_type === "multiple_choice" ? (
+              <div className="space-y-1.5">
+                {question.options?.map((option) => (
+                  <label key={option.id} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name={`question-${question.id}`}
+                      value={option.id}
+                      checked={answers[question.id] === option.id}
+                      onChange={() => setAnswers((prev) => ({ ...prev, [question.id]: option.id }))}
+                      disabled={Boolean(result)}
+                      className="size-4 accent-primary"
+                    />
+                    <span
+                      className={cn(
+                        questionResult?.correctOptionId === option.id && "font-medium text-primary",
+                        questionResult &&
+                          !questionResult.isCorrect &&
+                          answers[question.id] === option.id &&
+                          questionResult.correctOptionId !== option.id &&
+                          "text-destructive",
+                      )}
+                    >
+                      {option.text}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <Input
+                value={answers[question.id] ?? ""}
+                onChange={(e) => setAnswers((prev) => ({ ...prev, [question.id]: e.target.value }))}
+                disabled={Boolean(result)}
+                placeholder="Your answer"
+              />
+            )}
+            {questionResult && (
+              <p className={cn("text-xs", questionResult.isCorrect ? "text-primary" : "text-destructive")}>
+                {questionResult.isCorrect
+                  ? "Correct"
+                  : `Incorrect${questionResult.correctAnswer ? ` — correct answer: ${questionResult.correctAnswer}` : ""}`}
+              </p>
+            )}
+          </div>
+        );
+      })}
+
+      {result ? (
+        <div className="flex items-center justify-between rounded-lg bg-muted p-3">
+          <p className="text-sm font-medium">Score: {result.progress.quiz_score ?? 0}%</p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setResult(null);
+              setAnswers({});
+            }}
+          >
+            Retake quiz
+          </Button>
+        </div>
+      ) : (
+        <Button onClick={handleSubmit} disabled={!allAnswered || submitQuiz.isPending}>
+          {submitQuiz.isPending ? "Submitting…" : "Submit quiz"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function LessonContent({
   lesson,
+  courseId,
   isCompleted,
   onComplete,
+  onCertificate,
   isSaving,
 }: {
   lesson: Lesson;
+  courseId: string | undefined;
   isCompleted: boolean;
-  onComplete: (quizScore?: number) => void;
+  onComplete: () => void;
+  onCertificate: (certificate: QuizSubmitResult["certificate"]) => void;
   isSaving: boolean;
 }) {
-  const [quizScore, setQuizScore] = useState(100);
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
   return (
@@ -104,26 +238,11 @@ function LessonContent({
       )}
 
       {lesson.content_type === "quiz" && (
-        <div className="space-y-3 rounded-lg border border-border p-4">
-          <p className="text-sm text-muted-foreground">Enter your quiz score (0–100) to complete this lesson.</p>
-          <div className="flex items-center gap-3">
-            <Input
-              type="number"
-              min={0}
-              max={100}
-              value={quizScore}
-              onChange={(e) => setQuizScore(Number(e.target.value))}
-              className="w-24"
-            />
-            <Button onClick={() => onComplete(quizScore)} disabled={isSaving}>
-              Submit score
-            </Button>
-          </div>
-        </div>
+        <QuizBlock lesson={lesson} courseId={courseId} onCertificate={onCertificate} />
       )}
 
       {lesson.content_type !== "quiz" && (
-        <Button onClick={() => onComplete()} disabled={isSaving || isCompleted} variant={isCompleted ? "secondary" : "default"}>
+        <Button onClick={onComplete} disabled={isSaving || isCompleted} variant={isCompleted ? "secondary" : "default"}>
           {isCompleted ? "Completed" : isSaving ? "Saving…" : "Mark complete"}
         </Button>
       )}
@@ -149,19 +268,25 @@ export function CoursePlayer({ slug }: { slug: string }) {
   const activeLesson = allLessons.find((l) => l.id === activeLessonId);
   const percent = allLessons.length > 0 ? (completedIds.size / allLessons.length) * 100 : 0;
 
-  function handleComplete(quizScore?: number) {
+  function handleCertificate(certificate: { verification_code: string } | null) {
+    if (certificate) {
+      toast.success("Course complete! Your certificate is ready.", {
+        action: {
+          label: "View",
+          onClick: () => window.open(`/verify/${certificate.verification_code}`, "_blank"),
+        },
+      });
+    }
+  }
+
+  function handleComplete() {
     if (!activeLessonId) return;
     updateProgress.mutate(
-      { lessonId: activeLessonId, completed: true, quizScore },
+      { lessonId: activeLessonId, completed: true },
       {
         onSuccess: (result) => {
           if (result.certificate) {
-            toast.success("Course complete! Your certificate is ready.", {
-              action: {
-                label: "View",
-                onClick: () => window.open(`/verify/${result.certificate?.verification_code}`, "_blank"),
-              },
-            });
+            handleCertificate(result.certificate);
           } else {
             toast.success("Lesson completed");
           }
@@ -231,8 +356,10 @@ export function CoursePlayer({ slug }: { slug: string }) {
           {activeLesson ? (
             <LessonContent
               lesson={activeLesson}
+              courseId={course.id}
               isCompleted={completedIds.has(activeLesson.id)}
               onComplete={handleComplete}
+              onCertificate={handleCertificate}
               isSaving={updateProgress.isPending}
             />
           ) : (

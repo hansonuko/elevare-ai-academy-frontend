@@ -36,7 +36,8 @@ import {
   type CreateLessonValues,
   type CreateModuleValues,
 } from "@/features/courses/schemas";
-import type { ContentType, Lesson, Module, Track } from "@/features/courses/types";
+import type { AdminLesson, ContentType, Module, Track } from "@/features/courses/types";
+import { QuizQuestionsEditor } from "./quiz-questions-editor";
 
 const TRACK_LABELS: Record<Track, string> = {
   web_dev: "Web dev",
@@ -49,6 +50,8 @@ const CONTENT_TYPE_LABELS: Record<ContentType, string> = {
   text: "Text",
   quiz: "Quiz",
 };
+
+type AdminModule = Omit<Module, "lessons"> & { lessons: AdminLesson[] };
 
 function CourseDetailsForm({
   courseId,
@@ -239,7 +242,7 @@ function AddLessonForm({
   );
 }
 
-function LessonRow({ lesson, courseId }: { lesson: Lesson; courseId: string }) {
+function LessonRow({ lesson, courseId }: { lesson: AdminLesson; courseId: string }) {
   const updateLesson = useUpdateLesson(courseId);
   const deleteLesson = useDeleteLesson(courseId);
   const [title, setTitle] = useState(lesson.title);
@@ -289,11 +292,18 @@ function LessonRow({ lesson, courseId }: { lesson: Lesson; courseId: string }) {
           placeholder="Lesson text content (markdown)"
         />
       )}
+      {lesson.content_type === "quiz" && (
+        <QuizQuestionsEditor
+          lessonId={lesson.id}
+          courseId={courseId}
+          questions={lesson.quiz_questions ?? []}
+        />
+      )}
     </div>
   );
 }
 
-function ModuleCard({ module, courseId }: { module: Module; courseId: string }) {
+function ModuleCard({ module, courseId }: { module: AdminModule; courseId: string }) {
   const updateModule = useUpdateModule(courseId);
   const deleteModule = useDeleteModule(courseId);
   const [title, setTitle] = useState(module.title);

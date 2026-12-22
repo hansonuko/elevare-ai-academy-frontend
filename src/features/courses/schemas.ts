@@ -40,3 +40,38 @@ export const createLessonSchema = z.object({
 });
 
 export type CreateLessonValues = z.infer<typeof createLessonSchema>;
+
+// Mirrors backend/src/schemas/quiz.ts — keep both in sync (frontend/CLAUDE.md).
+export const questionTypeSchema = z.enum(["multiple_choice", "short_answer"]);
+
+const quizOptionSchema = z.object({
+  text: z.string().trim().min(1, "Enter option text"),
+  isCorrect: z.boolean(),
+});
+
+const multipleChoiceQuestionSchema = z.object({
+  questionType: z.literal("multiple_choice"),
+  prompt: z.string().trim().min(2, "Enter a prompt"),
+  options: z
+    .array(quizOptionSchema)
+    .min(2, "Add at least 2 options")
+    .max(6, "Add at most 6 options")
+    .refine((options) => options.filter((option) => option.isCorrect).length === 1, {
+      message: "Mark exactly one option correct",
+    }),
+  position: z.number().int().min(0),
+});
+
+const shortAnswerQuestionSchema = z.object({
+  questionType: z.literal("short_answer"),
+  prompt: z.string().trim().min(2, "Enter a prompt"),
+  correctAnswer: z.string().trim().min(1, "Enter the correct answer"),
+  position: z.number().int().min(0),
+});
+
+export const createQuestionSchema = z.discriminatedUnion("questionType", [
+  multipleChoiceQuestionSchema,
+  shortAnswerQuestionSchema,
+]);
+
+export type CreateQuestionValues = z.infer<typeof createQuestionSchema>;
