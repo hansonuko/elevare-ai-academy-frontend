@@ -92,7 +92,10 @@
   --muted-foreground: #A68A8E;
   --accent: #52101E;
   --accent-foreground: #F2EDEE;
-  --destructive: #C23B3B;
+  /* #C23B3B (used in light mode) fails WCAG AA here (~3.6:1 against this dark maroon
+     background/card) — #F87171 (Tailwind red-400) clears ~6.6-6.8:1. See
+     ../../../design/tokens.css and tokens.md for the canonical rationale. */
+  --destructive: #F87171;
   --border: #52101E;
   --input: #52101E;
   --ring: #C65F6F;
