@@ -37,7 +37,7 @@ export function TurnstileWidget({ onVerify }: { onVerify: (token: string) => voi
   if (!siteKey) {
     return (
       <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
-        Bot-check placeholder — set NEXT_PUBLIC_TURNSTILE_SITE_KEY to enable Turnstile here.
+        Bot-check placeholder. Set NEXT_PUBLIC_TURNSTILE_SITE_KEY to enable Turnstile here.
       </p>
     );
   }

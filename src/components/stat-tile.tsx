@@ -53,7 +53,7 @@ export function StatTile({
     <Card
       className={cn(
         "border-border/60 transition-shadow",
-        accent === "gold" ? "hover:shadow-glow-gold" : "hover:shadow-glow-maroon",
+        accent === "gold" ? "hover:shadow-glow-gold" : "hover:shadow-glow-brand",
         className,
       )}
     >

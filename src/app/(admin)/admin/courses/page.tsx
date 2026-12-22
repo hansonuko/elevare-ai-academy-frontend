@@ -159,7 +159,7 @@ export default function AdminCoursesPage() {
           {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
           {error && <p className="text-sm text-destructive">{error.message}</p>}
           {courses?.length === 0 && (
-            <p className="text-sm text-muted-foreground">No courses yet — create one above.</p>
+            <p className="text-sm text-muted-foreground">No courses yet. Create one above.</p>
           )}
           {courses?.map((course) => (
             <div

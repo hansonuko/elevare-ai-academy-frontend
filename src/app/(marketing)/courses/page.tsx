@@ -8,7 +8,7 @@ import { listPublicCourses } from "@/features/courses/public-api";
 import type { Track } from "@/features/courses/types";
 
 export const metadata: Metadata = {
-  title: "Course catalog — Elevare AI Academy",
+  title: "Course catalog | Elevare AI Academy",
   description:
     "Browse AI web & app development courses at Elevare AI Academy. Learn, invite, and earn a commission on every paid referral.",
 };
@@ -50,7 +50,7 @@ export default async function PublicCourseCatalogPage() {
             <span className="text-primary">Get paid for who you bring.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground text-balance">
-            Every course below comes with a referral link — share it, and every paid signup
+            Every course below comes with a referral link. Share it, and every paid signup
             earns you a withdrawable commission.
           </p>
         </section>
@@ -58,7 +58,7 @@ export default async function PublicCourseCatalogPage() {
         <section className="mx-auto max-w-5xl pb-24">
           {courses.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground">
-              No courses are published yet — check back soon.
+              No courses are published yet. Check back soon.
             </p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

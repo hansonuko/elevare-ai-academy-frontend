@@ -46,7 +46,7 @@ export function ContinueLearningBanner() {
         {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!isLoading && !firstCourse && (
           <p className="text-sm text-muted-foreground">
-            No courses are published yet — check back soon.
+            No courses are published yet. Check back soon.
           </p>
         )}
         {firstCourse && (
