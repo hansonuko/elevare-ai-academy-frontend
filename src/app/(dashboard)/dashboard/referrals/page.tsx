@@ -16,26 +16,34 @@ const STATUS_LABELS: Record<ReferralStatus, string> = {
   paid: "Paid",
 };
 
+const SHARE_MESSAGE = `I just applied for and received a scholarship to become an AI Developer with Elevare AI Academy's Full Stack AI Web and Mobile apps development course for one month. The scholarship will help me attend my goal of starting my tech career. I am also given the opportunity to earn while learning in the process, which is why I use my Invite opportunity to ask you to also take advantage of the training. Just before application closes on the January 5th, I encourage you to apply for, and join the learning community so that we can learn and build together. Once you apply using my link, we will automatically share a collaboration room together and build our next Web and mobile apps projects. I would not want you to miss the opportunity. The scholarship covers full training tuition of N350,000. Apply before January 5, 2027 to have access to the scholarship.
+
+For the one month, you will be given access to paid AI tools, which the training has paid 60% for each participant, you are to pay only a token of N9,999 to receive login access to AI tools you will use for the training period.`;
+
+function buildShareText(link: string) {
+  return `${SHARE_MESSAGE}\n\n${link}`;
+}
+
 function CopyLinkButton({ link }: { link: string }) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(link);
+    await navigator.clipboard.writeText(buildShareText(link));
     setCopied(true);
-    toast.success("Referral link copied");
+    toast.success("Message copied");
     setTimeout(() => setCopied(false), 2000);
   }
 
   return (
     <Button variant="secondary" onClick={handleCopy} className="shrink-0">
       {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-      {copied ? "Copied" : "Copy link"}
+      {copied ? "Copied" : "Copy message"}
     </Button>
   );
 }
 
 function ShareLinks({ link }: { link: string }) {
-  const message = `Join me on Elevare AI Academy and start learning AI web & app development: ${link}`;
+  const message = buildShareText(link);
   const links = [
     { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(message)}` },
     {
