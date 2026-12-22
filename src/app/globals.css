@@ -65,4 +65,22 @@
   html {
     @apply font-sans;
   }
+
+  /* Chrome paints its own solid fill behind an autofilled input, bypassing our
+     background/text-color classes entirely, and keeps painting it after a password
+     field's type switches from "password" to "text" (for example via the show/hide-
+     password toggle). An inset box-shadow can't reliably mask it here since inputs use
+     a semi-transparent background (`dark:bg-input/30`) with no single matching solid
+     color to paint over it with. The fix instead stops Chrome's forced background flip
+     from ever visually rendering: it still happens (satisfying Chrome), but animates in
+     over an effectively infinite transition, so it never paints within a real session.
+     `!important` because `transition-colors` on the input (src/components/ui/input.tsx)
+     would otherwise win the cascade and set its own, much shorter transition. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--foreground) !important;
+    transition: background-color 9999s ease-in-out 0s !important;
+  }
 }
