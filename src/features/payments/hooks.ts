@@ -17,6 +17,18 @@ export function useWithdraw() {
   });
 }
 
+/** Resolves the account holder's name once a 10-digit account number and a bank are both
+ * picked — enabled/disabled by the caller rather than firing on every keystroke. */
+export function useResolveAccount(accountNumber: string, bankCode: string) {
+  return useQuery({
+    queryKey: ["wallet", "resolve-account", accountNumber, bankCode],
+    queryFn: () => api.resolveAccount(accountNumber, bankCode),
+    enabled: /^\d{10}$/.test(accountNumber) && Boolean(bankCode),
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+
 export function useCreateEnrollment() {
   return useMutation({ mutationFn: api.createEnrollment });
 }

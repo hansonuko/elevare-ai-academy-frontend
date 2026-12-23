@@ -24,7 +24,6 @@ export interface WalletTransaction {
 
 export interface WithdrawInput {
   amountNgn: number;
-  accountName: string;
   accountNumber: string;
   bankCode: string;
 }
