@@ -32,10 +32,14 @@ async function getAccessToken(): Promise<string | null> {
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await getAccessToken();
+  // A FormData body (room file uploads) must never get an explicit Content-Type — the
+  // browser sets one itself with the multipart boundary, and overriding it here breaks the
+  // backend's ability to parse the body at all.
+  const isFormData = init.body instanceof FormData;
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.body && !isFormData ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
