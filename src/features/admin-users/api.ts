@@ -30,7 +30,7 @@ export function adjustWallet(userId: string, amountNgn: number, reason: string) 
 }
 
 export function impersonateUser(userId: string, reason: string) {
-  return apiFetch<{ actionLink: string }>(`/admin/users/${userId}/impersonate`, {
+  return apiFetch<{ tokenHash: string }>(`/admin/users/${userId}/impersonate`, {
     method: "POST",
     body: JSON.stringify({ reason }),
   });

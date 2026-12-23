@@ -87,7 +87,9 @@ function ImpersonateAction({ userId }: { userId: string }) {
     if (!reason.trim()) return;
     impersonate.mutate(reason.trim(), {
       onSuccess: (result) => {
-        window.open(result.actionLink, "_blank", "noopener,noreferrer");
+        // /auth/impersonate completes the session itself via supabase.auth.verifyOtp — see
+        // that page's own comment for why this can't just be a raw Supabase magic-link URL.
+        window.open(`/auth/impersonate?token=${encodeURIComponent(result.tokenHash)}`, "_blank", "noopener,noreferrer");
         toast.success("Opened a sign-in link as this user in a new tab");
         setOpen(false);
         setReason("");
