@@ -25,6 +25,12 @@ export function requestWithdrawal(input: WithdrawInput) {
   });
 }
 
+export function resolveAccount(accountNumber: string, bankCode: string) {
+  return apiFetch<{ accountName: string }>(
+    `/wallet/resolve-account?accountNumber=${encodeURIComponent(accountNumber)}&bankCode=${encodeURIComponent(bankCode)}`,
+  );
+}
+
 export function createEnrollment(courseId: string) {
   return apiFetch<EnrollmentCheckout>("/enrollments", {
     method: "POST",
