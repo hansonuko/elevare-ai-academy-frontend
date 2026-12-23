@@ -86,3 +86,11 @@ export interface CourseProgress {
   completedLessonIds: string[];
   totalLessons: number;
 }
+
+/** The body of GET /courses/:slug's 402 response — a priced course with no paid enrollment. */
+export interface PaymentRequiredInfo {
+  error: "payment_required";
+  courseId: string;
+  title: string;
+  priceNgn: number;
+}

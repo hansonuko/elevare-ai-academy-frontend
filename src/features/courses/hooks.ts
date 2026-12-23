@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "@/lib/api";
 import * as api from "./api";
 
 export function useCourses() {
@@ -10,6 +11,9 @@ export function useCourse(slug: string) {
     queryKey: ["courses", slug],
     queryFn: () => api.getCourse(slug),
     enabled: Boolean(slug),
+    // A 402 (payment required) is a terminal business state, not a transient failure —
+    // retrying it can't change the outcome, unlike a real 500.
+    retry: (failureCount, error) => error instanceof ApiError && error.status === 402 ? false : failureCount < 3,
   });
 }
 
