@@ -9,6 +9,7 @@ export default defineConfig({
     name: "elevare-ai-academy-frontend",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-21",
+    domains: ["dashsff.elevareaiacademy.online"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
