@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Circle, PlayCircle } from "lucide-react";
+import { CheckCircle2, Circle, Lock, PlayCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ProgressRing } from "@/components/progress-ring";
 import { cn } from "@/lib/utils";
+import { ApiError } from "@/lib/api";
 import {
   getCloudinaryHlsUrl,
   getCloudinaryPosterUrl,
@@ -19,7 +20,8 @@ import {
   useSubmitQuiz,
   useUpdateLessonProgress,
 } from "@/features/courses/hooks";
-import type { Lesson, QuizAnswerInput, QuizSubmitResult } from "@/features/courses/types";
+import type { Lesson, PaymentRequiredInfo, QuizAnswerInput, QuizSubmitResult } from "@/features/courses/types";
+import { useCreateEnrollment } from "@/features/payments/hooks";
 
 /**
  * Adaptive-bitrate video playback via Cloudinary's `sp_auto` HLS streaming profile. Safari
@@ -250,6 +252,42 @@ function LessonContent({
   );
 }
 
+/**
+ * Shown when GET /courses/:slug returns 402 — a priced course with no paid enrollment
+ * (backend/src/routes/courses.ts). Starts a Paystack Checkout and redirects to its hosted
+ * page; the webhook is the only thing that ever actually marks the enrollment paid, so this
+ * component's job ends at the redirect.
+ */
+function EnrollGate({ info }: { info: PaymentRequiredInfo }) {
+  const createEnrollment = useCreateEnrollment();
+
+  function handleEnroll() {
+    createEnrollment.mutate(info.courseId, {
+      onSuccess: (checkout) => {
+        window.location.href = checkout.authorizationUrl;
+      },
+      onError: (err) => toast.error(err.message),
+    });
+  }
+
+  return (
+    <Card>
+      <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
+        <Lock className="size-8 text-muted-foreground" />
+        <div>
+          <p className="font-display text-xl font-semibold tracking-tight">{info.title}</p>
+          <p className="text-sm text-muted-foreground">
+            Pay ₦{info.priceNgn.toLocaleString()} to unlock every lesson in this course.
+          </p>
+        </div>
+        <Button onClick={handleEnroll} disabled={createEnrollment.isPending}>
+          {createEnrollment.isPending ? "Starting checkout…" : "Enroll now"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function CoursePlayer({ slug }: { slug: string }) {
   const { data: course, isLoading, error } = useCourse(slug);
   const { data: progress } = useCourseProgress(course?.id);
@@ -257,6 +295,9 @@ export function CoursePlayer({ slug }: { slug: string }) {
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (error instanceof ApiError && error.status === 402) {
+    return <EnrollGate info={error.details as PaymentRequiredInfo} />;
+  }
   if (error) return <p className="text-sm text-destructive">{error.message}</p>;
   if (!course) return null;
 
