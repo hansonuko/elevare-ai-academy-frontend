@@ -9,7 +9,7 @@ export default defineConfig({
     name: "elevare-ai-academy-frontend",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-21",
-    domains: ["dashsff.elevareaiacademy.online"],
+    domains: ["elevareaiacademy.online", "dashsff.elevareaiacademy.online"],
     // Attaching a Custom Domain silently flips the workers.dev default to disabled on
     // deploy (found live, 2026-12-23 — see docs/08-session-handoff.md) — the main app's
     // existing public URL still runs on workers.dev, so keep it explicitly enabled.
