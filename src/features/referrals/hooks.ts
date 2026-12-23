@@ -20,3 +20,10 @@ export function useVerifyReferral() {
     },
   });
 }
+
+export function useSendNudge() {
+  return useMutation({
+    mutationFn: ({ referredId, message }: { referredId: string; message: string }) =>
+      api.sendNudge(referredId, message),
+  });
+}

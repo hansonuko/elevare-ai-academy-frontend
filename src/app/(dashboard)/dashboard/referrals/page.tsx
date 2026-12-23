@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Users } from "lucide-react";
+import { Check, Copy, Send, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { StatTile } from "@/components/stat-tile";
-import { useMyReferrals, useTeam } from "@/features/referrals/hooks";
-import type { ReferralStatus } from "@/features/referrals/types";
+import { useMyReferrals, useSendNudge, useTeam } from "@/features/referrals/hooks";
+import type { DirectReferral, ReferralStatus } from "@/features/referrals/types";
 
 const STATUS_LABELS: Record<ReferralStatus, string> = {
   signed_up: "Signed up",
@@ -69,6 +70,75 @@ function ShareLinks({ link }: { link: string }) {
   );
 }
 
+/**
+ * A "nudge" is a one-off reminder email sent on the referrer's behalf to a specific unpaid
+ * referral (docs/01-blueprint.md §3.5) — not an in-app chat, see backend's
+ * routes/referrals.ts. Inline composer rather than a modal, since there's no Dialog
+ * primitive in this codebase yet and this doesn't need one.
+ */
+function NudgeComposer({ referredId }: { referredId: string }) {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const sendNudge = useSendNudge();
+
+  if (!open) {
+    return (
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Send className="size-3.5" />
+        Send reminder
+      </Button>
+    );
+  }
+
+  function handleSend() {
+    if (!message.trim()) return;
+    sendNudge.mutate(
+      { referredId, message: message.trim() },
+      {
+        onSuccess: () => {
+          toast.success("Reminder sent");
+          setOpen(false);
+          setMessage("");
+        },
+        onError: (err) => toast.error(err.message),
+      },
+    );
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-2 sm:w-80">
+      <Textarea
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        placeholder="Remind them to complete their tool-access payment…"
+        rows={2}
+      />
+      <div className="flex gap-2">
+        <Button size="sm" disabled={sendNudge.isPending || !message.trim()} onClick={handleSend}>
+          {sendNudge.isPending ? "Sending…" : "Send"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function DirectReferralRow({ referral }: { referral: DirectReferral }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0">
+      <div>
+        <p className="text-sm font-medium">{referral.referredName ?? referral.referredEmail ?? "Unknown"}</p>
+        <p className="text-xs text-muted-foreground">
+          {STATUS_LABELS[referral.status]} · {new Date(referral.createdAt).toLocaleDateString()}
+        </p>
+      </div>
+      {referral.status !== "paid" && <NudgeComposer referredId={referral.referredUserId} />}
+    </div>
+  );
+}
+
 export default function ReferralsPage() {
   const { data, isLoading, error } = useMyReferrals();
   const { data: team } = useTeam();
@@ -117,15 +187,7 @@ export default function ReferralsPage() {
                 </p>
               )}
               {data.directReferrals.map((referral) => (
-                <div
-                  key={referral.id}
-                  className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0"
-                >
-                  <span className="text-sm">{referral.referredEmail ?? "Unknown"}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {STATUS_LABELS[referral.status]} · {new Date(referral.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
+                <DirectReferralRow key={referral.id} referral={referral} />
               ))}
             </CardContent>
           </Card>
@@ -145,7 +207,7 @@ export default function ReferralsPage() {
                   key={member.referredUserId}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0"
                 >
-                  <span className="text-sm">{member.referredEmail ?? "Unknown"}</span>
+                  <span className="text-sm">{member.referredName ?? member.referredEmail ?? "Unknown"}</span>
                   <span className="text-xs text-muted-foreground">
                     {member.lessonsCompleted} lesson{member.lessonsCompleted === 1 ? "" : "s"} completed
                     {member.lastActiveAt &&

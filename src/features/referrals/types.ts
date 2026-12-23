@@ -2,7 +2,9 @@ export type ReferralStatus = "signed_up" | "verified" | "paid";
 
 export interface DirectReferral {
   id: string;
+  referredUserId: string;
   referredEmail: string | null;
+  referredName: string | null;
   status: ReferralStatus;
   createdAt: string;
 }
@@ -24,6 +26,7 @@ export interface ReferralSummary {
 export interface TeamMember {
   referredUserId: string;
   referredEmail: string | null;
+  referredName: string | null;
   status: ReferralStatus;
   lessonsCompleted: number;
   lastActiveAt: string | null;
