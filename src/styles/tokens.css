@@ -48,7 +48,9 @@
   --muted-foreground: #7C8CA3;
   --accent: #DCE6F3;
   --accent-foreground: #173A5C;
-  --destructive: #C23B3B;
+  /* Terracotta/garnet, not a stock alert red (fixed 2026-12-23) — see
+     ../../../design/tokens.md "Why terracotta, not stock red". */
+  --destructive: #AA3E2E;
   --border: #CBD5E3;
   --input: #CBD5E3;
   --ring: #4F7FB3;
@@ -98,10 +100,10 @@
   --muted-foreground: #8FA3BC;
   --accent: #2C4C73;
   --accent-foreground: #EAF1FA;
-  /* #C23B3B (used in light mode) fails WCAG AA here too (~3.6:1 against this dark surface).
-     #F87171 (Tailwind red-400) clears ~5.4:1+. See ../../../design/tokens.css and
-     tokens.md for the canonical rationale. */
-  --destructive: #F87171;
+  /* A lighter tone of the same terracotta family as light mode's --destructive, not a
+     stock alert red — clears WCAG AA (~5.7:1 vs --background, ~4.8:1 vs --card). See
+     ../../../design/tokens.css and tokens.md for the canonical rationale. */
+  --destructive: #E2896D;
   --border: #2C4C73;
   --input: #2C4C73;
   --ring: #80A8D1;
