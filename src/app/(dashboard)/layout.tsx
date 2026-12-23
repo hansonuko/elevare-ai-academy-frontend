@@ -36,6 +36,9 @@ export default async function DashboardLayout({
           <Link href="/dashboard/rooms" className="text-sm text-muted-foreground hover:text-foreground">
             Rooms
           </Link>
+          <Link href="/dashboard/support" className="text-sm text-muted-foreground hover:text-foreground">
+            Support
+          </Link>
           <ThemeToggle />
           <SignOutButton />
         </div>
