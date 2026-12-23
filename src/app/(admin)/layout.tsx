@@ -34,6 +34,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/payouts" className="text-sm text-muted-foreground hover:text-foreground">
             Payouts
           </Link>
+          <Link href="/admin/users" className="text-sm text-muted-foreground hover:text-foreground">
+            Users
+          </Link>
+          <Link href="/admin/support" className="text-sm text-muted-foreground hover:text-foreground">
+            Support
+          </Link>
+          <Link href="/admin/analytics" className="text-sm text-muted-foreground hover:text-foreground">
+            Analytics
+          </Link>
+          <Link href="/admin/audit-logs" className="text-sm text-muted-foreground hover:text-foreground">
+            Audit Logs
+          </Link>
           <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
             Back to dashboard
           </Link>
