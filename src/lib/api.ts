@@ -8,10 +8,15 @@ import { createClient } from "@/lib/supabase/client";
  */
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** The parsed JSON error body, when the backend sent one (e.g. GET /courses/:slug's 402
+   * payment-required payload) — lets a call site branch on structured fields, not just the
+   * message string. */
+  details?: unknown;
+  constructor(status: number, message: string, details?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.details = details;
   }
 }
 
@@ -39,13 +44,15 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (!res.ok) {
     const text = await res.text();
     let message = text;
+    let details: unknown;
     try {
       const parsed = JSON.parse(text) as { error?: string; message?: string };
       message = parsed.error ?? parsed.message ?? text;
+      details = parsed;
     } catch {
       // Hono's default HTTPException response body is plain text, not JSON — fall back to it.
     }
-    throw new ApiError(res.status, message || res.statusText);
+    throw new ApiError(res.status, message || res.statusText, details);
   }
 
   if (res.status === 204) return undefined as T;
