@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { PageTransition } from "@/components/page-transition";
 import { ReferralVerifyBootstrap } from "@/components/referral-verify-bootstrap";
+import { UserMenu } from "@/components/user-menu";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,13 +29,14 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <ReferralVerifyBootstrap />
-      <AppSidebar variant="dashboard" email={user.email ?? ""} />
+      <AppSidebar variant="dashboard" />
       <SidebarInset>
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4 sm:px-6">
           <SidebarTrigger />
           <span className="font-display text-base font-semibold tracking-tight md:hidden">
             Elevare <span className="text-primary">AI Academy</span>
           </span>
+          <UserMenu variant="dashboard" email={user.email ?? ""} />
         </header>
         <main className="flex-1 px-4 py-6 sm:px-10 sm:py-8">
           <PageTransition>{children}</PageTransition>

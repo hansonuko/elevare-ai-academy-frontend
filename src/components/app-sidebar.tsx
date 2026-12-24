@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
   LayoutDashboard,
   LifeBuoy,
-  LogOut,
   MessagesSquare,
   Banknote,
   ScrollText,
@@ -17,21 +16,9 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -63,25 +50,10 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText },
 ];
 
-export function AppSidebar({
-  variant,
-  email,
-}: {
-  variant: "dashboard" | "admin";
-  email: string;
-}) {
+export function AppSidebar({ variant }: { variant: "dashboard" | "admin" }) {
   const pathname = usePathname();
-  const router = useRouter();
   const items = variant === "dashboard" ? DASHBOARD_NAV : ADMIN_NAV;
   const brandHref = variant === "dashboard" ? "/dashboard" : "/admin/courses";
-  const initials = email.slice(0, 2).toUpperCase();
-
-  async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
-  }
 
   return (
     <Sidebar collapsible="icon">
@@ -140,37 +112,6 @@ export function AppSidebar({
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton size="lg" tooltip={email}>
-                  <Avatar size="sm">
-                    <AvatarFallback>{initials}</AvatarFallback>
-                  </Avatar>
-                  <span className="truncate">{email}</span>
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="w-64 min-w-56">
-                <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
-                  {email}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <div className="flex items-center justify-between px-1.5 py-1 text-sm">
-                  <span>Theme</span>
-                  <ThemeToggle />
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={handleSignOut}>
-                  <LogOut />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
