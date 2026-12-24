@@ -30,6 +30,20 @@
   --shadow-glow-gold: 0 6px 24px -6px rgba(201, 162, 39, 0.35);
 
   --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* A modest bump over Tailwind's own defaults (xs 12/sm 14/base 16/lg 18/xl 20/2xl 24/
+     3xl 30/4xl 36/5xl 48px) — see design/tokens.md's Typography section for the resulting
+     scale. Line-heights aren't touched: Tailwind expresses them as unitless ratios
+     (e.g. `calc(1.5 / 1)`), so they scale proportionally with these sizes automatically. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.375rem;
+  --text-5xl: 3.125rem;
 }
 
 :root {
