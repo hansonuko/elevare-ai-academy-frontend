@@ -6,6 +6,8 @@ import { ShieldAlert, ShieldCheck, UserCog } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { EDUCATION_LEVEL_LABELS, GENDER_LABELS, OCCUPATION_LABELS } from "@/features/profile/labels";
 import {
   useAdjustWallet,
   useImpersonateUser,
@@ -15,6 +17,7 @@ import {
   useUserDetail,
   useVerifyUserEmail,
 } from "@/features/admin-users/hooks";
+import type { AdminUserDetail } from "@/features/admin-users/types";
 
 function AdjustWalletForm({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
@@ -117,6 +120,64 @@ function ImpersonateAction({ userId }: { userId: string }) {
   );
 }
 
+function ProfileDetails({ user }: { user: AdminUserDetail }) {
+  const hasAnyDetail =
+    user.bio || user.gender || user.country || user.state || user.education_level || user.phone || user.occupation;
+
+  return (
+    <div className="space-y-3 border-t border-border pt-4">
+      <div className="flex items-center gap-3">
+        <Avatar size="sm">
+          {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
+          <AvatarFallback>{(user.full_name ?? user.email).slice(0, 2).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <p className="text-sm font-medium text-muted-foreground">Profile details</p>
+      </div>
+      {!hasAnyDetail && <p className="text-sm text-muted-foreground">Nothing filled in yet.</p>}
+      {hasAnyDetail && (
+        <div className="grid gap-3 text-sm sm:grid-cols-2">
+          {user.bio && (
+            <div className="sm:col-span-2">
+              <p className="text-muted-foreground">Bio</p>
+              <p className="font-medium">{user.bio}</p>
+            </div>
+          )}
+          {user.gender && (
+            <div>
+              <p className="text-muted-foreground">Gender</p>
+              <p className="font-medium">{GENDER_LABELS[user.gender]}</p>
+            </div>
+          )}
+          {user.occupation && (
+            <div>
+              <p className="text-muted-foreground">Occupation</p>
+              <p className="font-medium">{OCCUPATION_LABELS[user.occupation]}</p>
+            </div>
+          )}
+          {(user.country || user.state) && (
+            <div>
+              <p className="text-muted-foreground">Location</p>
+              <p className="font-medium">{[user.state, user.country].filter(Boolean).join(", ")}</p>
+            </div>
+          )}
+          {user.education_level && (
+            <div>
+              <p className="text-muted-foreground">Education</p>
+              <p className="font-medium">{EDUCATION_LEVEL_LABELS[user.education_level]}</p>
+            </div>
+          )}
+          {user.phone && (
+            <div>
+              <p className="text-muted-foreground">Phone</p>
+              <p className="font-medium">{user.phone}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function UserDetailPanel({ userId }: { userId: string }) {
   const { data: user, isLoading, error } = useUserDetail(userId);
   const suspend = useSuspendUser(userId);
@@ -161,6 +222,8 @@ function UserDetailPanel({ userId }: { userId: string }) {
           </p>
         </div>
       </div>
+
+      <ProfileDetails user={user} />
 
       <div className="flex flex-wrap gap-2">
         {isBanned ? (

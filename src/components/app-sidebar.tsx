@@ -12,6 +12,7 @@ import {
   Banknote,
   ScrollText,
   Share2,
+  User,
   Users,
   Wallet,
   type LucideIcon,
@@ -48,6 +49,7 @@ const DASHBOARD_NAV: NavItem[] = [
   { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
   { href: "/dashboard/rooms", label: "Rooms", icon: MessagesSquare },
   { href: "/dashboard/support", label: "Support", icon: LifeBuoy },
+  { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 
 const ADMIN_NAV: NavItem[] = [

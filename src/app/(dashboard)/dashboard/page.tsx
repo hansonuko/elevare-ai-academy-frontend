@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ContinueLearningBanner, CourseProgressStat } from "./continue-learning-card";
+import { ProfileCompletionBanner } from "./profile-completion-banner";
 import { DirectReferralsStat } from "./referral-stat";
 import { WalletBalanceStat } from "./wallet-stat";
 
@@ -30,6 +31,7 @@ export default async function DashboardPage() {
       </div>
 
       <ContinueLearningBanner />
+      <ProfileCompletionBanner />
     </div>
   );
 }
