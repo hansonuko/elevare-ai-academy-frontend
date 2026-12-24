@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { Check, Copy, Send, Users } from "lucide-react";
 import { toast } from "sonner";
+import { AvatarWithLightbox } from "@/components/avatar-lightbox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { StatTile } from "@/components/stat-tile";
+import { TeammateProfileDialog } from "@/components/teammate-profile-dialog";
 import { useMyReferrals, useSendNudge, useTeam } from "@/features/referrals/hooks";
-import type { DirectReferral, ReferralStatus } from "@/features/referrals/types";
+import type { DirectReferral, ReferralStatus, TeamMember } from "@/features/referrals/types";
 
 const STATUS_LABELS: Record<ReferralStatus, string> = {
   signed_up: "Signed up",
@@ -126,15 +128,59 @@ function NudgeComposer({ referredId }: { referredId: string }) {
 }
 
 function DirectReferralRow({ referral }: { referral: DirectReferral }) {
+  const name = referral.referredName ?? referral.referredEmail ?? "Unknown";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0">
-      <div>
-        <p className="text-sm font-medium">{referral.referredName ?? referral.referredEmail ?? "Unknown"}</p>
-        <p className="text-xs text-muted-foreground">
-          {STATUS_LABELS[referral.status]} · {new Date(referral.createdAt).toLocaleDateString()}
-        </p>
+      <div className="flex items-center gap-3">
+        <AvatarWithLightbox
+          src={referral.referredAvatarUrl}
+          alt={name}
+          fallback={name.slice(0, 2).toUpperCase()}
+        />
+        <div>
+          <p className="text-sm font-medium">{name}</p>
+          <p className="text-xs text-muted-foreground">
+            {STATUS_LABELS[referral.status]} · {new Date(referral.createdAt).toLocaleDateString()}
+          </p>
+        </div>
       </div>
-      {referral.status !== "paid" && <NudgeComposer referredId={referral.referredUserId} />}
+      <div className="flex items-center gap-2">
+        <TeammateProfileDialog
+          userId={referral.referredUserId}
+          trigger={
+            <Button variant="outline" size="sm">
+              View profile
+            </Button>
+          }
+        />
+        {referral.status !== "paid" && <NudgeComposer referredId={referral.referredUserId} />}
+      </div>
+    </div>
+  );
+}
+
+function TeamMemberRow({ member }: { member: TeamMember }) {
+  const name = member.referredName ?? member.referredEmail ?? "Unknown";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0">
+      <div className="flex items-center gap-3">
+        <AvatarWithLightbox src={member.referredAvatarUrl} alt={name} fallback={name.slice(0, 2).toUpperCase()} />
+        <div>
+          <p className="text-sm">{name}</p>
+          <p className="text-xs text-muted-foreground">
+            {member.lessonsCompleted} lesson{member.lessonsCompleted === 1 ? "" : "s"} completed
+            {member.lastActiveAt && ` · last active ${new Date(member.lastActiveAt).toLocaleDateString()}`}
+          </p>
+        </div>
+      </div>
+      <TeammateProfileDialog
+        userId={member.referredUserId}
+        trigger={
+          <Button variant="outline" size="sm">
+            View profile
+          </Button>
+        }
+      />
     </div>
   );
 }
@@ -203,17 +249,7 @@ export default function ReferralsPage() {
                 </p>
               )}
               {team?.map((member) => (
-                <div
-                  key={member.referredUserId}
-                  className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0"
-                >
-                  <span className="text-sm">{member.referredName ?? member.referredEmail ?? "Unknown"}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {member.lessonsCompleted} lesson{member.lessonsCompleted === 1 ? "" : "s"} completed
-                    {member.lastActiveAt &&
-                      ` · last active ${new Date(member.lastActiveAt).toLocaleDateString()}`}
-                  </span>
-                </div>
+                <TeamMemberRow key={member.referredUserId} member={member} />
               ))}
             </CardContent>
           </Card>

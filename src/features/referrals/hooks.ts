@@ -9,6 +9,16 @@ export function useTeam() {
   return useQuery({ queryKey: ["referrals", "team"], queryFn: api.getTeam });
 }
 
+// `enabled` lets callers fetch only once a profile dialog actually opens, rather than
+// eagerly fetching every row's full profile up front.
+export function useTeammateProfile(userId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["referrals", "team", userId, "profile"],
+    queryFn: () => api.getTeammateProfile(userId),
+    enabled,
+  });
+}
+
 export function useVerifyReferral() {
   const queryClient = useQueryClient();
   return useMutation({

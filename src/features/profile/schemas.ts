@@ -22,5 +22,6 @@ export const updateProfileSchema = z.object({
   educationLevel: educationLevelSchema.optional(),
   phone: z.string().trim().max(30).optional(),
   occupation: occupationSchema.optional(),
+  phoneVisibleToTeam: z.boolean().optional(),
 });
 export type UpdateProfileValues = z.infer<typeof updateProfileSchema>;
