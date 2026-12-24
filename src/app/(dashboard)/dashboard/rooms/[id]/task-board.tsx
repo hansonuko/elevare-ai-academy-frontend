@@ -71,6 +71,7 @@ function TaskCard({
           variant="ghost"
           onClick={() => deleteTask.mutate(task.id)}
           disabled={deleteTask.isPending}
+          aria-label={`Delete task "${task.title}"`}
         >
           <Trash2 className="size-3" />
         </Button>

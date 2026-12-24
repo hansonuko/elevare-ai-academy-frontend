@@ -78,7 +78,12 @@ function TicketThread({ ticketId }: { ticketId: string }) {
       </div>
       <div className="flex gap-2">
         <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Reply…" rows={2} />
-        <Button onClick={handleReply} disabled={!draft.trim() || reply.isPending} className="self-end">
+        <Button
+          onClick={handleReply}
+          disabled={!draft.trim() || reply.isPending}
+          className="self-end"
+          aria-label="Send reply"
+        >
           <Send className="size-4" />
         </Button>
       </div>
