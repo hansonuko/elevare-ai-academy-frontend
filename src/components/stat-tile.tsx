@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
+import { EASE_LUXURY } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface StatTileProps {
@@ -43,7 +44,7 @@ export function StatTile({
     }
     const controls = animate(motionValue, value, {
       duration: 1.1,
-      ease: [0.16, 1, 0.3, 1],
+      ease: EASE_LUXURY,
     });
     return controls.stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps

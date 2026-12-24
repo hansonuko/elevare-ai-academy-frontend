@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion, type Variants } from "framer-motion";
+import { DURATION_LUXURY, EASE_LUXURY } from "@/lib/motion";
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -16,7 +17,7 @@ const item: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: DURATION_LUXURY, ease: EASE_LUXURY },
   },
 };
 

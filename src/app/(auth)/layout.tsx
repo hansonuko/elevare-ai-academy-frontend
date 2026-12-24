@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTransition } from "@/components/page-transition";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -11,7 +12,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <ThemeToggle />
       </header>
       <main className="flex flex-1 items-center justify-center px-6 py-10">
-        <div className="w-full max-w-sm">{children}</div>
+        <div className="w-full max-w-sm">
+          <PageTransition>{children}</PageTransition>
+        </div>
       </main>
     </div>
   );
