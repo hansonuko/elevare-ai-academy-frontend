@@ -7,12 +7,12 @@ const REFERRAL_COOKIE_MAX_AGE_DAYS = 30;
 // The admin dashboard's dedicated subdomain (see docs/08-session-handoff.md) — staff only,
 // never the public marketing site or a student's own dashboard, even for a student who is
 // legitimately logged in. Only /admin/*, /login, and /auth/* (session-completing routes) are
-// servable here; everything else bounces off this host entirely, to the public app domain
-// below, rather than redirecting within the same host — a same-host redirect back toward
-// /dashboard would loop forever against the (admin) layout's own "not staff → /dashboard"
-// kickout (frontend/src/app/(admin)/layout.tsx).
+// servable here; everything else bounces to /login on this *same* host. This host never
+// redirects anyone to the public app domain — the two hosts are fully independent, so an
+// anonymous visitor (the common case: Supabase's session cookie is host-only, so logging in
+// on the public domain does not carry over here) lands on this subdomain's own login screen
+// instead of being shipped off to the main site unsolicited.
 const ADMIN_SUBDOMAIN_HOST = "dashsff.elevareaiacademy.online";
-const PUBLIC_APP_HOST = "elevareaiacademy.online";
 
 function isAllowedOnAdminSubdomain(pathname: string): boolean {
   return pathname === "/login" || pathname.startsWith("/admin") || pathname.startsWith("/auth/");
@@ -27,9 +27,10 @@ function isAllowedOnAdminSubdomain(pathname: string): boolean {
  *     the first link a visitor used is the one that gets credited at signup.
  *  3. Gate the admin subdomain (see the constant above): a staff member (admin/super_admin)
  *     visiting a non-admin path there is redirected to `/admin/courses` on the *same* host;
- *     anyone else (anonymous or a student) is redirected to the identical path on the public
- *     app domain instead — the admin subdomain never renders student- or visitor-facing
- *     content for anyone, regardless of auth state.
+ *     anyone else (anonymous or a logged-in non-staff user) is redirected to `/login`, also
+ *     on the *same* host — the admin subdomain never renders student- or visitor-facing
+ *     content, and never redirects to the public app domain, for anyone, regardless of auth
+ *     state.
  *
  * This only captures the referral code. Validating it and assigning the actual referral
  * record happens server-side in the backend at signup — see backend/CLAUDE.md.
@@ -38,7 +39,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 export async function proxy(request: NextRequest) {
-  const { hostname, pathname, search } = request.nextUrl;
+  const { hostname, pathname } = request.nextUrl;
 
   let pendingCookies: { name: string; value: string; options?: Record<string, unknown> }[] = [];
   let role: string | undefined;
@@ -73,9 +74,11 @@ export async function proxy(request: NextRequest) {
 
   let response: NextResponse;
   if (isAdminSubdomain && !isAllowedOnAdminSubdomain(pathname)) {
+    // Never cross to the public app domain from here — staff go to the admin home, and
+    // everyone else (anonymous or a real but non-staff user) goes to this host's own login.
     response = isStaff
       ? NextResponse.redirect(new URL("/admin/courses", request.url))
-      : NextResponse.redirect(new URL(`${pathname}${search}`, `https://${PUBLIC_APP_HOST}`));
+      : NextResponse.redirect(new URL("/login", request.url));
   } else {
     response = NextResponse.next({ request });
   }
