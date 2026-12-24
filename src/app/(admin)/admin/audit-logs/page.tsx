@@ -54,7 +54,7 @@ export default function AdminAuditLogsPage() {
               </p>
               {log.reason && <p className="text-xs text-muted-foreground">Reason: {log.reason}</p>}
               {(log.beforeJson != null || log.afterJson != null) && (
-                <p className="font-mono text-xs text-muted-foreground">
+                <p className="font-mono text-xs break-all text-muted-foreground">
                   {JSON.stringify(log.beforeJson)} → {JSON.stringify(log.afterJson)}
                 </p>
               )}
