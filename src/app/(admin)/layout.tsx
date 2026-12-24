@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
+import { PageTransition } from "@/components/page-transition";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,7 +35,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Elevare <span className="text-primary">Admin</span>
           </span>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-10 sm:py-8">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-10 sm:py-8">
+          <PageTransition>{children}</PageTransition>
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );
