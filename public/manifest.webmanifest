@@ -1,0 +1,14 @@
+{
+  "name": "Elevare AI Academy",
+  "short_name": "Elevare",
+  "description": "Learn AI web & app development, invite others to learn with you, and earn for every referral that enrolls.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F9FC",
+  "theme_color": "#2B5D91",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

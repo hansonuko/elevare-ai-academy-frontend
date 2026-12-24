@@ -90,7 +90,11 @@ export function ChatPanel({ room }: { room: RoomDetail }) {
           }}
           placeholder="Message your team…"
         />
-        <Button onClick={handleSend} disabled={!draft.trim() || sendMessage.isPending}>
+        <Button
+          onClick={handleSend}
+          disabled={!draft.trim() || sendMessage.isPending}
+          aria-label="Send message"
+        >
           <Send className="size-4" />
         </Button>
       </div>

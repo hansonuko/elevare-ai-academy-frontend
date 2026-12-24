@@ -47,22 +47,24 @@ export function BarChart({ data, valueLabel }: { data: BarDatum[]; valueLabel: s
       </div>
 
       {showTable ? (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-xs text-muted-foreground">
-              <th className="py-1 font-normal">Category</th>
-              <th className="py-1 font-normal">{valueLabel}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((d) => (
-              <tr key={d.label} className="border-b border-border last:border-0">
-                <td className="py-1.5 tabular-nums">{d.label}</td>
-                <td className="py-1.5 tabular-nums">{d.value.toLocaleString()}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th className="py-1 font-normal">Category</th>
+                <th className="py-1 font-normal">{valueLabel}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.map((d) => (
+                <tr key={d.label} className="border-b border-border last:border-0">
+                  <td className="py-1.5 tabular-nums">{d.label}</td>
+                  <td className="py-1.5 tabular-nums">{d.value.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <div className="relative" style={{ height: PLOT_HEIGHT + 24 }}>
           <svg
