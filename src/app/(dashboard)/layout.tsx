@@ -31,9 +31,9 @@ export default async function DashboardLayout({
       <ReferralVerifyBootstrap />
       <AppSidebar variant="dashboard" />
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4 sm:px-6">
-          <SidebarTrigger />
-          <span className="font-display text-base font-semibold tracking-tight md:hidden">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 sm:h-20 sm:px-6">
+          <SidebarTrigger className="size-9 [&_svg:not([class*='size-'])]:size-5" />
+          <span className="font-display text-xl font-bold tracking-tight md:hidden">
             Elevare <span className="text-primary">AI Academy</span>
           </span>
           <UserMenu variant="dashboard" email={user.email ?? ""} />
