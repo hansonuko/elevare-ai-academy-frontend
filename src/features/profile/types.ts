@@ -11,5 +11,6 @@ export interface Profile {
   educationLevel: EducationLevel | null;
   phone: string | null;
   occupation: Occupation | null;
+  phoneVisibleToTeam: boolean;
   completionPercent: number;
 }

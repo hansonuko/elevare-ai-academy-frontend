@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useUpdateProfile } from "@/features/profile/hooks";
 import { updateProfileSchema, type UpdateProfileValues } from "@/features/profile/schemas";
 import { EDUCATION_LEVEL_LABELS, GENDER_LABELS, OCCUPATION_LABELS } from "@/features/profile/labels";
@@ -30,6 +31,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       educationLevel: profile.educationLevel ?? undefined,
       phone: profile.phone ?? "",
       occupation: profile.occupation ?? undefined,
+      phoneVisibleToTeam: profile.phoneVisibleToTeam,
     },
   });
 
@@ -75,6 +77,16 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <div className="space-y-1.5">
           <Label htmlFor="phone">Phone number</Label>
           <Input id="phone" type="tel" placeholder="e.g. 080XXXXXXXX" {...register("phone")} />
+          <Controller
+            control={control}
+            name="phoneVisibleToTeam"
+            render={({ field }) => (
+              <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
+                <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
+                Let people in my referral team see my phone number
+              </label>
+            )}
+          />
         </div>
       </div>
 
