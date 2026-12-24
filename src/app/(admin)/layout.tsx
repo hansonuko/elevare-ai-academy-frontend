@@ -1,7 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -21,42 +21,21 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/dashboard");
   }
 
+  const cookieStore = await cookies();
+  const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4 sm:px-10">
-        <Link href="/admin/courses" className="font-display text-xl font-semibold tracking-tight">
-          Elevare <span className="text-primary">Admin</span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link href="/admin/referrals" className="text-sm text-muted-foreground hover:text-foreground">
-            Referrals
-          </Link>
-          <Link href="/admin/payouts" className="text-sm text-muted-foreground hover:text-foreground">
-            Payouts
-          </Link>
-          <Link href="/admin/users" className="text-sm text-muted-foreground hover:text-foreground">
-            Users
-          </Link>
-          <Link href="/admin/rooms" className="text-sm text-muted-foreground hover:text-foreground">
-            Rooms
-          </Link>
-          <Link href="/admin/support" className="text-sm text-muted-foreground hover:text-foreground">
-            Support
-          </Link>
-          <Link href="/admin/analytics" className="text-sm text-muted-foreground hover:text-foreground">
-            Analytics
-          </Link>
-          <Link href="/admin/audit-logs" className="text-sm text-muted-foreground hover:text-foreground">
-            Audit Logs
-          </Link>
-          <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
-            Back to dashboard
-          </Link>
-          <ThemeToggle />
-          <SignOutButton />
-        </div>
-      </header>
-      <main className="flex-1 px-6 py-8 sm:px-10">{children}</main>
-    </div>
+    <SidebarProvider defaultOpen={defaultOpen}>
+      <AppSidebar variant="admin" email={user.email ?? ""} />
+      <SidebarInset>
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4 sm:px-6">
+          <SidebarTrigger />
+          <span className="font-display text-base font-semibold tracking-tight md:hidden">
+            Elevare <span className="text-primary">Admin</span>
+          </span>
+        </header>
+        <main className="flex-1 px-4 py-6 sm:px-10 sm:py-8">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
