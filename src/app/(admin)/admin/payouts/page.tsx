@@ -19,7 +19,7 @@ function PayoutActions({ id }: { id: string }) {
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         placeholder="Rejection reason (optional)"
-        className="h-8 w-56 text-sm"
+        className="h-8 w-full text-sm sm:w-56"
       />
       <Button
         size="sm"

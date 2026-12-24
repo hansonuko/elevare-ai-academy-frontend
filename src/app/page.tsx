@@ -12,7 +12,7 @@ export default function Home() {
         <span className="font-display text-xl font-semibold tracking-tight">
           Elevare <span className="text-primary">AI Academy</span>
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <Button variant="ghost" asChild>
             <Link href="/courses">Courses</Link>
           </Button>
