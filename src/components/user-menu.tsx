@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { LogOut, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useMyProfile } from "@/features/profile/hooks";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,13 +17,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 /**
- * The account menu, top-right of every shell's header. "Profile settings" is dashboard-only:
- * on the admin subdomain, /dashboard/profile is blocked by proxy.ts's host gate (only
- * /admin/*, /login, /auth/* are servable there), so linking to it from the admin shell would
- * just bounce staff back to /admin/courses instead of opening the page.
+ * The account menu, top-right of every shell's header. Shows the user's uploaded profile
+ * photo once set (falls back to email initials) — same ["profile", "me"] query the profile
+ * page itself uses, so saving a new photo there updates this instantly, no extra refetch
+ * wiring needed. "Profile settings" is dashboard-only: on the admin subdomain,
+ * /dashboard/profile is blocked by proxy.ts's host gate (only /admin/*, /login, /auth/* are
+ * servable there), so linking to it from the admin shell would just bounce staff back to
+ * /admin/courses instead of opening the page.
  */
 export function UserMenu({ variant, email }: { variant: "dashboard" | "admin"; email: string }) {
   const router = useRouter();
+  const { data: profile } = useMyProfile();
   const initials = email.slice(0, 2).toUpperCase();
 
   async function handleSignOut() {
@@ -40,7 +45,8 @@ export function UserMenu({ variant, email }: { variant: "dashboard" | "admin"; e
           className="ml-auto rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Account menu"
         >
-          <Avatar size="sm">
+          <Avatar size="lg">
+            {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt="" />}
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </button>
